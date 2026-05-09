@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Royal Orchid IT Help Desk</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #9b1b30;
+            --secondary: #c0395a;
+            --gradient: linear-gradient(135deg, #9b1b30, #c0395a);
+            --bg: #1a0a0e;
+            --card-bg: rgba(60, 15, 25, 0.75);
+            --text: #f5e6e8;
+            --muted: #d4a0aa;
+            --border: rgba(255, 200, 210, 0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* ── Navbar ── */
+        .navbar {
+            background: rgba(26, 10, 14, 0.95);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand img { height: 42px; }
+
+        .brand-text h2 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1;
+        }
+
+        .brand-text span {
+            font-size: 0.65rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .admin-badge {
+            background: var(--gradient);
+            color: white;
+            padding: 0.3rem 0.85rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .btn-logout {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 0.4rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .btn-logout:hover {
+            border-color: var(--primary);
+            color: var(--text);
+        }
+
+        /* ── Main Layout ── */
+        .main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* ── Stats Row ── */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            backdrop-filter: blur(12px);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .stat-icon.total { background: linear-gradient(135deg, #9b1b30, #c0395a); }
+        .stat-icon.open { background: linear-gradient(135deg, #d97706, #f59e0b); }
+        .stat-icon.closed { background: linear-gradient(135deg, #059669, #10b981); }
+        .stat-icon.critical { background: linear-gradient(135deg, #dc2626, #ef4444); }
+
+        .stat-info h3 {
+            font-size: 2rem;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-info p {
+            font-size: 0.8rem;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        /* ── Toolbar ── */
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.25rem;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .toolbar h2 {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .toolbar-right {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .search-input {
+            padding: 0.55rem 1rem;
+            border-radius: 8px;
+            border: 1px solid #c08090;
+            background: #fff;
+            color: #1a0005;
+            font-family: inherit;
+            font-size: 0.9rem;
+            width: 250px;
+        }
+
+        .filter-select {
+            padding: 0.55rem 1rem;
+            border-radius: 8px;
+            border: 1px solid #c08090;
+            background: #fff;
+            color: #1a0005;
+            font-family: inherit;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .btn-refresh {
+            background: var(--gradient);
+            color: white;
+            border: none;
+            padding: 0.55rem 1.25rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        .btn-refresh:hover { opacity: 0.9; transform: translateY(-1px); }
+
+        /* ── Table ── */
+        .table-wrapper {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow-x: auto;
+            overflow-y: visible;
+            -webkit-overflow-scrolling: touch;
+            backdrop-filter: blur(12px);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1520px;
+        }
+
+        .col-datetime {
+            white-space: nowrap;
+            font-size: 0.82rem;
+            color: var(--muted);
+        }
+
+        thead {
+            background: rgba(155, 27, 48, 0.3);
+        }
+
+        thead th {
+            padding: 1rem 1.25rem;
+            text-align: left;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tbody tr {
+            border-bottom: 1px solid var(--border);
+            transition: background 0.2s;
+        }
+
+        tbody tr:last-child { border-bottom: none; }
+        tbody tr:hover { background: rgba(155, 27, 48, 0.12); }
+
+        tbody td {
+            padding: 1rem 1.25rem;
+            font-size: 0.88rem;
+            vertical-align: middle;
+        }
+
+        .col-id { color: var(--muted); font-family: monospace; font-size: 0.78rem; }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.7rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-low { background: rgba(34,197,94,0.2); color: #4ade80; }
+        .badge-medium { background: rgba(234,179,8,0.2); color: #fbbf24; }
+        .badge-high { background: rgba(249,115,22,0.2); color: #fb923c; }
+        .badge-critical { background: rgba(239,68,68,0.2); color: #f87171; }
+        .badge-open { background: rgba(59,130,246,0.2); color: #60a5fa; }
+        .badge-closed { background: rgba(34,197,94,0.2); color: #4ade80; }
+
+        .btn-close-ticket {
+            background: transparent;
+            border: 1px solid rgba(34,197,94,0.4);
+            color: #4ade80;
+            padding: 0.3rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        .btn-close-ticket:hover { background: rgba(34,197,94,0.15); }
+        .btn-close-ticket:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        .shot-link {
+            color: #7dd3fc;
+            font-weight: 600;
+            text-decoration: underline;
+            white-space: nowrap;
+        }
+        .shot-link:hover { color: #bae6fd; }
+        .shot-none { color: var(--muted); font-size: 0.82rem; }
+
+        .table-scroll-hint {
+            font-size: 0.75rem;
+            color: var(--muted);
+            margin: 0 0 0.5rem 0.25rem;
+        }
+
+        /* ── Loading / Empty State ── */
+        .loading-state, .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--muted);
+        }
+
+        .loading-state .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .empty-icon { font-size: 3rem; margin-bottom: 1rem; }
+
+        /* ── Toast ── */
+        .toast {
+            position: fixed;
+            bottom: 2rem; right: 2rem;
+            background: #059669;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transform: translateY(150%);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 999;
+        }
+
+        .toast.show { transform: translateY(0); }
+
+        @media (max-width: 900px) {
+            .stats-row { grid-template-columns: repeat(2, 1fr); }
+            .search-input { width: 150px; }
+            table { font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="brand">
+            <img src="logo.jpg" alt="Logo">
+            <div class="brand-text">
+                <h2>Royal Orchid Hotels</h2>
+                <span>Admin Dashboard</span>
+            </div>
+        </div>
+        <div class="nav-right">
+            <span class="admin-badge" id="roleBadge">🔐 Admin</span>
+            <button class="btn-refresh" id="clearAllBtn" style="display:none; background: #dc2626; margin-right: 0.5rem;" onclick="clearAllTickets()">🗑️ Clear All Tickets</button>
+            <button class="btn-refresh" id="manageUsersBtn" style="display:none; background: var(--secondary); margin-right: 0.5rem;" onclick="toggleUserModal(true)">👥 Manage Users</button>
+            <button class="btn-logout" onclick="logout()">Sign Out</button>
+        </div>
+    </nav>
+
+    <div class="main">
+
+        <!-- Stats -->
+        <div class="stats-row" id="statsRow">
+            <div class="stat-card">
+                <div class="stat-icon total">🎫</div>
+                <div class="stat-info">
+                    <h3 id="statTotal">—</h3>
+                    <p>Total Tickets</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon open">📂</div>
+                <div class="stat-info">
+                    <h3 id="statOpen">—</h3>
+                    <p>Open Tickets</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon closed">✅</div>
+                <div class="stat-info">
+                    <h3 id="statClosed">—</h3>
+                    <p>Closed Tickets</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon critical">🚨</div>
+                <div class="stat-info">
+                    <h3 id="statCritical">—</h3>
+                    <p>Critical Priority</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="toolbar">
+            <h2>📋 All Support Tickets</h2>
+            <div class="toolbar-right">
+                <input type="text" class="search-input" id="searchInput" placeholder="🔍  Search tickets...">
+                <select class="filter-select" id="filterPriority">
+                    <option value="">All Priorities</option>
+                    <option value="Critical">Critical</option>
+                    <option value="High">High</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                </select>
+                <select class="filter-select" id="filterStatus">
+                    <option value="">All Statuses</option>
+                    <option value="open">Open</option>
+                    <option value="closed">Closed</option>
+                </select>
+                <button class="btn-refresh" onclick="loadTickets()">↻ Refresh</button>
+            </div>
+        </div>
+
+        <p class="table-scroll-hint">Tip: scroll horizontally inside the table area to see Screenshot and Action columns.</p>
+
+        <!-- Table -->
+        <div class="table-wrapper">
+            <div class="loading-state" id="loadingState">
+                <div class="spinner"></div>
+                <p>Loading tickets...</p>
+            </div>
+            <div class="empty-state" id="emptyState" style="display:none;">
+                <div class="empty-icon">📭</div>
+                <p>No tickets found.</p>
+            </div>
+            <table id="ticketTable" style="display:none;">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Hotel</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Category</th>
+                        <th>Subject</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Logged</th>
+                        <th>Closed</th>
+                        <th>Screenshot</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="ticketBody"></tbody>
+            </table>
+        </div>
+
+        <!-- System Users (Super Admin Only) -->
+        <div id="usersSection" style="display:none; margin-top: 3rem;">
+            <div class="toolbar">
+                <h2>👥 System Users (IT Admins)</h2>
+            </div>
+            <div class="table-wrapper">
+                <table id="usersTable">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Assigned Hotel</th>
+                            <th>Role</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <!-- User Management Modal -->
+    <div id="userModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:1000; align-items:center; justify-content:center;">
+        <div style="background:var(--bg); border:1px solid var(--border); border-radius:15px; padding:2rem; width:100%; max-width:500px; box-shadow: 0 20px 50px rgba(0,0,0,0.5);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+                <h2 style="font-size:1.5rem; color:var(--text);">Add New IT Admin</h2>
+                <button onclick="toggleUserModal(false)" style="background:none; border:none; color:var(--muted); cursor:pointer; font-size:1.5rem;">&times;</button>
+            </div>
+            <form id="userForm">
+                <div style="margin-bottom:1rem;">
+                    <label style="display:block; font-size:0.8rem; color:var(--muted); margin-bottom:0.5rem;">Full Name</label>
+                    <input type="text" id="userName" required style="width:100%; padding:0.8rem; border-radius:8px; border:1px solid #c08090; background:#fff; color:#1a0005;">
+                </div>
+                <div style="margin-bottom:1rem;">
+                    <label style="display:block; font-size:0.8rem; color:var(--muted); margin-bottom:0.5rem;">Email ID</label>
+                    <input type="email" id="userEmail" required style="width:100%; padding:0.8rem; border-radius:8px; border:1px solid #c08090; background:#fff; color:#1a0005;">
+                </div>
+                <div style="margin-bottom:1rem;">
+                    <label style="display:block; font-size:0.8rem; color:var(--muted); margin-bottom:0.5rem;">Password</label>
+                    <input type="password" id="userPass" required style="width:100%; padding:0.8rem; border-radius:8px; border:1px solid #c08090; background:#fff; color:#1a0005;">
+                </div>
+                <div style="margin-bottom:1.5rem;">
+                    <label style="display:block; font-size:0.8rem; color:var(--muted); margin-bottom:0.5rem;">Assigned Hotel</label>
+                    <select id="userHotel" required style="width:100%; padding:0.8rem; border-radius:8px; border:1px solid #c08090; background:#fff; color:#1a0005;">
+                        <option value="" disabled selected>Select Hotel...</option>
+                        <option value="Hotel Royal Orchid Corporate Office">Hotel Royal Orchid Corporate Office</option>
+                        <option value="Hotel Royal Orchid Bangalore">Hotel Royal Orchid Bangalore</option>
+                        <option value="Royal Orchid Central - Bangalore">Royal Orchid Central - Bangalore</option>
+                        <option value="Regenta Place - Bangalore">Regenta Place - Bangalore</option>
+                        <option value="Royal Orchid Central, Pune">Royal Orchid Central, Pune</option>
+                        <option value="Royal Orchid Metropole, Mysore">Royal Orchid Metropole, Mysore</option>
+                        <option value="Royal Orchid Brindavan, Mysore">Royal Orchid Brindavan, Mysore</option>
+                        <option value="Royal Orchid Beach Resort &amp; Spa - Goa">Royal Orchid Beach Resort &amp; Spa - Goa</option>
+                        <option value="Royal Orchid Central - Hospet">Royal Orchid Central - Hospet</option>
+                        <option value="Hotel Royal Orchid Jaipur">Hotel Royal Orchid Jaipur</option>
+                        <option value="Royal Orchid Resorts &amp; Convention Centre">Royal Orchid Resorts &amp; Convention Centre</option>
+                        <option value="Regenta Central Hotel &amp; Convention Centre">Regenta Central Hotel &amp; Convention Centre</option>
+                        <option value="Regenta Central Imperial Goa">Regenta Central Imperial Goa</option>
+                        <option value="Regenta Central Grand Exotica, Pune">Regenta Central Grand Exotica, Pune</option>
+                        <option value="Regebta Suits Gurugram">Regebta Suits Gurugram</option>
+                        <option value="Regenta Resort - Sakleshpur">Regenta Resort - Sakleshpur</option>
+                        <option value="Iconica - Mumbai">Iconica - Mumbai</option>
+                    </select>
+                </div>
+                <button type="submit" id="saveUserBtn" style="width:100%; padding:1rem; background:var(--gradient); border:none; border-radius:10px; color:white; font-weight:700; cursor:pointer;">Create User Account</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'https://it-helpdesk1-60068587326.development.catalystserverless.in/server/helpdesk_function/';
+        let allTickets = [];
+
+        // session info
+        const userRole = sessionStorage.getItem('admin_role');
+        const userHotel = sessionStorage.getItem('admin_hotel');
+        const userName = sessionStorage.getItem('admin_name');
+
+        // ── Auth Guard ──
+        if (sessionStorage.getItem('admin_logged_in') !== 'true') {
+            window.location.href = 'admin.html';
+        }
+
+        // Setup UI based on role
+        document.getElementById('roleBadge').textContent = `🔐 ${userRole}`;
+        if (userRole === 'Super Admin') {
+            document.getElementById('manageUsersBtn').style.display = 'inline-block';
+            document.getElementById('clearAllBtn').style.display = 'inline-block';
+            document.getElementById('usersSection').style.display = 'block';
+            loadUsers();
+        }
+
+        function logout() {
+            sessionStorage.clear();
+            window.location.href = 'admin.html';
+        }
+
+        function toggleUserModal(show) {
+            document.getElementById('userModal').style.display = show ? 'flex' : 'none';
+        }
+
+        document.getElementById('userForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('saveUserBtn');
+            btn.disabled = true;
+            btn.textContent = 'Creating...';
+
+            const payload = {
+                name: document.getElementById('userName').value,
+                email: document.getElementById('userEmail').value,
+                password: document.getElementById('userPass').value,
+                hotel: document.getElementById('userHotel').value
+            };
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-action': 'createuser',
+                        'x-role': userRole
+                    },
+                    body: JSON.stringify(payload)
+                });
+                const res = await response.json();
+                if(res.ok) {
+                    showToast('✅ User created successfully!');
+                    toggleUserModal(false);
+                    document.getElementById('userForm').reset();
+                    loadUsers(); // Refresh the list
+                } else {
+                    throw new Error(res.error);
+                }
+            } catch(e) {
+                showToast('❌ Error: ' + e.message, '#dc2626');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Create User Account';
+            }
+        });
+
+        // ── Load Users ──
+        async function loadUsers() {
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'GET',
+                    headers: { 
+                        'x-action': 'getusers',
+                        'x-role': userRole
+                    }
+                });
+                const result = await response.json();
+                if (result.ok) {
+                    const tbody = document.getElementById('usersBody');
+                    tbody.innerHTML = '';
+                    result.users.forEach(u => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${u.name || '-'}</td>
+                            <td>${u.email}</td>
+                            <td>${u.hotel || 'All Hotels'}</td>
+                            <td><span class="badge badge-open">${u.role}</span></td>
+                        `;
+                        tbody.appendChild(row);
+                    });
+                }
+            } catch (err) {
+                console.error('Failed to load users:', err);
+            }
+        }
+
+        // ── Load Tickets ──
+        async function loadTickets() {
+            document.getElementById('loadingState').style.display = 'block';
+            document.getElementById('ticketTable').style.display = 'none';
+            document.getElementById('emptyState').style.display = 'none';
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'GET',
+                    headers: { 
+                        'x-action': 'load',
+                        'x-role': userRole,
+                        'x-hotel': userHotel
+                    }
+                });
+                const result = await response.json();
+
+                if (result.ok && result.tickets) {
+                    allTickets = result.tickets;
+                    updateStats(allTickets);
+                    renderTable(allTickets);
+                } else {
+                    throw new Error(result.error || 'Failed to load');
+                }
+            } catch (err) {
+                document.getElementById('loadingState').style.display = 'none';
+                document.getElementById('emptyState').style.display = 'block';
+                document.getElementById('emptyState').innerHTML = `<div class="empty-icon">⚠️</div><p>Error: ${err.message}</p>`;
+            }
+        }
+
+        function updateStats(tickets) {
+            document.getElementById('statTotal').textContent = tickets.length;
+            document.getElementById('statOpen').textContent = tickets.filter(t => (t.Status || 'open').toLowerCase() !== 'closed').length;
+            document.getElementById('statClosed').textContent = tickets.filter(t => (t.Status || 'open').toLowerCase() === 'closed').length;
+            document.getElementById('statCritical').textContent = tickets.filter(t => t.Priority1 === 'Critical').length;
+        }
+
+        function getScreenshotLink(t) {
+            return (
+                t.ticketattachementlink ||
+                t.ticketattachmentlink ||
+                t.ticketAttachmentLink ||
+                t.attachmentLink ||
+                ''
+            ).trim();
+        }
+
+        function screenshotCellHtml(t) {
+            const link = getScreenshotLink(t);
+            if (!link) return '<span class="shot-none">No file</span>';
+            // Full HTTP URL — direct link
+            if (/^https?:\/\//i.test(link)) {
+                return `<a class="shot-link" href="${link.replace(/"/g, '&quot;')}" target="_blank" rel="noopener">📎 View</a>`;
+            }
+            // Catalyst file-store ID — construct viewer URL
+            const fileId = String(link).trim();
+            if (/^\d+$/.test(fileId)) {
+                const viewerUrl = `https://it-helpdesk1-60068587326.development.catalystserverless.in/server/helpdesk_function/download?fileId=${fileId}`;
+                return `<a class="shot-link" href="${viewerUrl}" target="_blank" rel="noopener">📎 View</a>`;
+            }
+            return `<span class="shot-none" title="${String(link).replace(/"/g, '&quot;')}">Attached</span>`;
+        }
+
+        function formatDateTimeDisplay(v) {
+            if (!v) return '—';
+            const str = String(v).trim();
+            // Hide the sentinel placeholder used for mandatory-but-empty close time
+            if (str === '1970-01-01 00:00:00' || str.startsWith('1970-01-01')) return '—';
+            if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/.test(str)) return str.slice(0, 19);
+            const d = new Date(str);
+            if (Number.isNaN(d.getTime())) return str;
+            return d.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+        }
+
+        function renderTable(tickets) {
+            document.getElementById('loadingState').style.display = 'none';
+
+            if (tickets.length === 0) {
+                document.getElementById('emptyState').style.display = 'block';
+                return;
+            }
+
+            document.getElementById('ticketTable').style.display = 'table';
+            const tbody = document.getElementById('ticketBody');
+            tbody.innerHTML = '';
+
+            tickets.forEach((t, i) => {
+                const status = (t.Status || 'open').toLowerCase();
+                const priority = t.Priority1 || 'Medium';
+                const isClosed = status === 'closed';
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="col-id">${t.TicketID || t.id || (i + 1)}</td>
+                    <td>${t.HotelName || '—'}</td>
+                    <td>${t.FullName || '—'}</td>
+                    <td>${t.WorkEmail || '—'}</td>
+                    <td>${t.Phone || '—'}</td>
+                    <td>${t.Category || '—'}</td>
+                    <td title="${t.Discription || ''}">${t.Subject || '—'}</td>
+                    <td><span class="badge badge-${priority.toLowerCase()}">${priority}</span></td>
+                    <td><span class="badge badge-${status}">${status.charAt(0).toUpperCase() + status.slice(1)}</span></td>
+                    <td class="col-datetime">${formatDateTimeDisplay(t.LoggedTimeAndDate)}</td>
+                    <td class="col-datetime">${formatDateTimeDisplay(t.ClosedTimeAndTime)}</td>
+                    <td>${screenshotCellHtml(t)}</td>
+                    <td>
+                        <button class="btn-close-ticket" 
+                            onclick="closeTicket('${t.id}', this)" 
+                            ${isClosed ? 'disabled' : ''}>
+                            ${isClosed ? '✓ Closed' : 'Mark Closed'}
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // ── Close a Ticket ──
+        async function closeTicket(rowId, btn) {
+            btn.disabled = true;
+            btn.textContent = 'Closing...';
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-action': 'close',
+                        'x-role': userRole
+                    },
+                    body: JSON.stringify({ rowId })
+                });
+                const result = await response.json();
+
+                if (result.ok) {
+                    btn.textContent = '✓ Closed';
+                    const closedIso = result.ClosedTimeAndTime || new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Kolkata' }).replace('T', ' ');
+                    const row = btn.closest('tr');
+                    const statusCell = row.cells[8];
+                    statusCell.innerHTML = '<span class="badge badge-closed">Closed</span>';
+                    const closedCell = row.cells[10];
+                    closedCell.textContent = formatDateTimeDisplay(closedIso);
+                    const ticket = allTickets.find(t => String(t.id) === String(rowId));
+                    if (ticket) {
+                        ticket.Status = 'closed';
+                        ticket.ClosedTimeAndTime = closedIso;
+                    }
+                    updateStats(allTickets);
+                    showToast('✅ Ticket marked as closed!');
+                } else {
+                    throw new Error(result.error);
+                }
+            } catch (err) {
+                btn.disabled = false;
+                btn.textContent = 'Mark Closed';
+                showToast('❌ Failed: ' + err.message, '#dc2626');
+            }
+        }
+
+        // ── Search & Filter ──
+        function applyFilters() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const priority = document.getElementById('filterPriority').value;
+            const status = document.getElementById('filterStatus').value;
+
+            const filtered = allTickets.filter(t => {
+                const matchSearch = !search || 
+                    (t.FullName || '').toLowerCase().includes(search) ||
+                    (t.Subject || '').toLowerCase().includes(search) ||
+                    (t.HotelName || '').toLowerCase().includes(search) ||
+                    (t.WorkEmail || '').toLowerCase().includes(search);
+                const matchPriority = !priority || t.Priority1 === priority;
+                const matchStatus = !status || (t.Status || 'open').toLowerCase() === status;
+                return matchSearch && matchPriority && matchStatus;
+            });
+
+            renderTable(filtered);
+        }
+
+        document.getElementById('searchInput').addEventListener('input', applyFilters);
+        document.getElementById('filterPriority').addEventListener('change', applyFilters);
+        document.getElementById('filterStatus').addEventListener('change', applyFilters);
+
+        // ── Toast ──
+        function showToast(message, color = '#059669') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.style.background = color;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3500);
+        }
+
+        // ── Clear All Tickets ──
+        async function clearAllTickets() {
+            if (!confirm('🛑 WARNING: This will permanently delete ALL tickets from the database. Are you sure?')) return;
+
+            const btn = document.getElementById('clearAllBtn');
+            btn.disabled = true;
+            btn.textContent = 'Clearing...';
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'x-action': 'cleartickets',
+                        'x-role': userRole
+                    }
+                });
+                const result = await response.json();
+                if (result.ok) {
+                    showToast(`🗑️ Successfully cleared ${result.deletedCount} tickets!`);
+                    loadTickets(); // Refresh view
+                } else {
+                    throw new Error(result.error);
+                }
+            } catch (err) {
+                showToast('❌ Failed: ' + err.message, '#dc2626');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🗑️ Clear All Tickets';
+            }
+        }
+
+        // ── Init ──
+        loadTickets();
+    </script>
+</body>
+</html>
